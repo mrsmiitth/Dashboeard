@@ -241,3 +241,618 @@ tailwind.config = {
 
   <!-- MODULE PANELS -->
   <main class="flex-1 overflow-y-auto p-6">
+
+    <!-- ═══════════════════════════════════════════════ DASHBOARD ══ -->
+    <section x-show="activeModule==='dashboard'" class="module-content space-y-6">
+      <div>
+        <div class="section-title">Dashboard</div>
+        <div class="section-sub">SAWARY Landscape Division — live overview</div>
+      </div>
+
+      <!-- KPI Row -->
+      <div class="grid grid-cols-2 gap-4" style="grid-template-columns:repeat(4,1fr);">
+        <div class="kpi-card">
+          <div class="metric-label">Active Projects</div>
+          <div class="metric-value mt-2">12</div>
+          <div class="trend-up mt-1">↑ 3 this month</div>
+        </div>
+        <div class="kpi-card">
+          <div class="metric-label">Pipeline Revenue</div>
+          <div class="metric-value mt-2">SAR 4.2M</div>
+          <div class="trend-up mt-1">↑ 18% vs last Q</div>
+        </div>
+        <div class="kpi-card">
+          <div class="metric-label">Active Clients</div>
+          <div class="metric-value mt-2">27</div>
+          <div class="trend-up mt-1">↑ 5 new leads</div>
+        </div>
+        <div class="kpi-card">
+          <div class="metric-label">Maintenance Contracts</div>
+          <div class="metric-value mt-2">9</div>
+          <div class="trend-up mt-1">SAR 68K/mo recurring</div>
+        </div>
+      </div>
+
+      <!-- Stage summary + quick stats -->
+      <div class="grid gap-4" style="grid-template-columns:2fr 1fr;">
+        <div class="card">
+          <div class="text-sm font-semibold mb-4" style="color:#e8e8e8;">Project Pipeline by Stage</div>
+          <div class="space-y-3">
+            <template x-for="col in kanbanCols" :key="col.id">
+              <div class="flex items-center gap-3">
+                <span class="text-base" x-text="col.icon"></span>
+                <span class="text-sm w-28" style="color:#9b9b9b;" x-text="col.label"></span>
+                <div class="flex-1 progress-bar">
+                  <div class="progress-fill" :style="'width:'+Math.min(100,(getByStage(col.id).length/projects.length)*100*2)+'%'"></div>
+                </div>
+                <span class="text-sm font-semibold w-6 text-right" style="color:#e8e8e8;" x-text="getByStage(col.id).length"></span>
+              </div>
+            </template>
+          </div>
+        </div>
+        <div class="card space-y-4">
+          <div class="text-sm font-semibold" style="color:#e8e8e8;">Financial Snapshot</div>
+          <div class="space-y-3">
+            <div class="flex justify-between text-sm">
+              <span style="color:#9b9b9b;">Avg Project Value</span>
+              <span class="font-semibold" style="color:#c6a85b;">SAR 349K</span>
+            </div>
+            <div class="flex justify-between text-sm">
+              <span style="color:#9b9b9b;">Avg Margin</span>
+              <span class="font-semibold" style="color:#4ade80;">28.4%</span>
+            </div>
+            <div class="flex justify-between text-sm">
+              <span style="color:#9b9b9b;">Win Rate</span>
+              <span class="font-semibold" style="color:#e8e8e8;">62%</span>
+            </div>
+            <div class="flex justify-between text-sm">
+              <span style="color:#9b9b9b;">Avg Lead Time</span>
+              <span class="font-semibold" style="color:#e8e8e8;">18 days</span>
+            </div>
+            <hr class="divider">
+            <div class="flex justify-between text-sm">
+              <span style="color:#9b9b9b;">YTD Revenue</span>
+              <span class="font-bold" style="color:#c6a85b;">SAR 1.87M</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ═══════════════════════════════════════════════ PRICING ENGINE ══ -->
+    <section x-show="activeModule==='pricing'" class="module-content space-y-6">
+      <div>
+        <div class="section-title">Project Pricing Engine</div>
+        <div class="section-sub">Configure project parameters to generate a cost estimate</div>
+      </div>
+
+      <div class="grid gap-6" style="grid-template-columns:1fr 1fr;">
+        <!-- Inputs -->
+        <div class="card space-y-4">
+          <div class="text-sm font-semibold mb-2" style="color:#e8e8e8;">Project Parameters</div>
+
+          <div>
+            <label class="form-label">Landscape Area (sqm)</label>
+            <input type="number" class="form-input" x-model.number="pricing.area" min="50" max="50000">
+          </div>
+          <div>
+            <label class="form-label">Project Type</label>
+            <select class="form-select" x-model="pricing.type">
+              <option value="residential">Residential Villa</option>
+              <option value="commercial">Commercial</option>
+              <option value="hospitality">Hospitality</option>
+            </select>
+          </div>
+          <div>
+            <label class="form-label">Finish Level</label>
+            <select class="form-select" x-model="pricing.luxury">
+              <option value="standard">Standard</option>
+              <option value="premium">Premium</option>
+              <option value="ultra">Ultra Luxury</option>
+            </select>
+          </div>
+          <div>
+            <label class="form-label">Hardscape Coverage (%)</label>
+            <input type="number" class="form-input" x-model.number="pricing.hardscapePct" min="0" max="80">
+          </div>
+          <div>
+            <label class="form-label">Irrigation System</label>
+            <select class="form-select" x-model="pricing.irrigation">
+              <option value="drip">Drip Irrigation</option>
+              <option value="smart">Smart Irrigation</option>
+              <option value="none">None</option>
+            </select>
+          </div>
+          <div>
+            <label class="form-label">Plant Density</label>
+            <select class="form-select" x-model="pricing.density">
+              <option value="light">Light</option>
+              <option value="medium">Medium</option>
+              <option value="dense">Dense</option>
+            </select>
+          </div>
+          <div class="flex items-center gap-3 pt-1">
+            <input type="checkbox" id="lighting-toggle" x-model="pricing.hasLighting" class="w-4 h-4" style="accent-color:#c6a85b;">
+            <label for="lighting-toggle" class="text-sm" style="color:#e8e8e8;">Include Landscape Lighting</label>
+          </div>
+        </div>
+
+        <!-- Outputs -->
+        <div class="space-y-4">
+          <div class="kpi-card">
+            <div class="metric-label">Total Project Estimate</div>
+            <div class="metric-value mt-2" style="color:#c6a85b;" x-text="'SAR ' + pricingTotal.total.toLocaleString()"></div>
+            <div class="text-xs mt-1" style="color:#9b9b9b;">
+              Range: <span x-text="'SAR ' + pricingTotal.low.toLocaleString()"></span> – <span x-text="'SAR ' + pricingTotal.high.toLocaleString()"></span>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="metric-label">Rate per sqm</div>
+            <div class="metric-value mt-2" x-text="'SAR ' + pricingTotal.perSqm.toLocaleString()"></div>
+            <div class="trend-up mt-1">inc. 22% margin</div>
+          </div>
+          <div class="card space-y-3">
+            <div class="text-sm font-semibold" style="color:#e8e8e8;">Cost Breakdown</div>
+            <div class="flex justify-between text-sm">
+              <span style="color:#9b9b9b;">Base Landscape</span>
+              <span style="color:#e8e8e8;" x-text="'SAR ' + Math.round(pricing.area * ({residential:{standard:95,premium:140,ultra:195},commercial:{standard:110,premium:165,ultra:220},hospitality:{standard:130,premium:185,ultra:250}}[pricing.type]||{premium:140})[pricing.luxury] * 0.82).toLocaleString()"></span>
+            </div>
+            <div class="flex justify-between text-sm">
+              <span style="color:#9b9b9b;">Hardscape</span>
+              <span style="color:#e8e8e8;" x-text="'SAR ' + Math.round(pricing.area * (pricing.hardscapePct/100) * 180 * 0.82).toLocaleString()"></span>
+            </div>
+            <div class="flex justify-between text-sm">
+              <span style="color:#9b9b9b;">Irrigation</span>
+              <span style="color:#e8e8e8;" x-text="'SAR ' + Math.round(pricing.area * 55 * 0.82).toLocaleString()"></span>
+            </div>
+            <div class="flex justify-between text-sm">
+              <span style="color:#9b9b9b;">Lighting</span>
+              <span style="color:#e8e8e8;" x-text="pricing.hasLighting ? 'SAR ' + Math.round(pricing.area * 35 * 0.82).toLocaleString() : '—'"></span>
+            </div>
+            <hr class="divider">
+            <div class="flex justify-between text-sm font-semibold">
+              <span style="color:#9b9b9b;">Margin (22%)</span>
+              <span style="color:#c6a85b;" x-text="'SAR ' + Math.round(pricingTotal.total - pricingTotal.total/1.22).toLocaleString()"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ═══════════════════════════════════════════════ SUPPLIERS ══ -->
+    <section x-show="activeModule==='suppliers'" class="module-content space-y-6">
+      <div class="flex items-center justify-between">
+        <div>
+          <div class="section-title">Supplier Management</div>
+          <div class="section-sub">Manage vetted vendors and supply chain partners</div>
+        </div>
+        <button class="btn-gold" @click="showAddSupplier=true">+ Add Supplier</button>
+      </div>
+
+      <!-- Search -->
+      <div class="card">
+        <input type="text" class="form-input" placeholder="Search suppliers..." x-model="supplierSearch">
+      </div>
+
+      <!-- Table -->
+      <div class="card p-0 overflow-hidden">
+        <table style="width:100%;border-collapse:collapse;">
+          <thead>
+            <tr>
+              <th class="table-th">Supplier Name</th>
+              <th class="table-th">Category</th>
+              <th class="table-th">Rating</th>
+              <th class="table-th">Lead Time</th>
+              <th class="table-th">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <template x-for="s in filteredSuppliers" :key="s.id">
+              <tr class="table-row">
+                <td class="table-td font-medium" x-text="s.name"></td>
+                <td class="table-td">
+                  <span class="badge badge-blue" x-text="s.cat"></span>
+                </td>
+                <td class="table-td">
+                  <span x-html="'★'.repeat(s.rating) + '☆'.repeat(5-s.rating)" style="color:#c6a85b;"></span>
+                </td>
+                <td class="table-td" x-text="s.lead" style="color:#9b9b9b;"></td>
+                <td class="table-td">
+                  <span class="badge" :class="s.status==='Active'?'badge-green':'badge-muted'" x-text="s.status"></span>
+                </td>
+              </tr>
+            </template>
+          </tbody>
+        </table>
+        <div class="px-4 py-3 text-xs" style="color:#9b9b9b;border-top:1px solid #2a2d35;">
+          <span x-text="filteredSuppliers.length"></span> suppliers
+        </div>
+      </div>
+
+      <!-- Add Supplier Modal -->
+      <div class="modal-overlay" x-show="showAddSupplier" @click.self="showAddSupplier=false" x-cloak>
+        <div class="modal-box">
+          <div class="flex items-center justify-between mb-5">
+            <div class="text-base font-semibold" style="color:#e8e8e8;">Add New Supplier</div>
+            <button @click="showAddSupplier=false" style="color:#9b9b9b;background:none;border:none;cursor:pointer;font-size:1.25rem;">✕</button>
+          </div>
+          <div class="space-y-4">
+            <div>
+              <label class="form-label">Supplier Name *</label>
+              <input type="text" class="form-input" x-model="newSupplier.name" placeholder="e.g. Al-Rawdah Nursery">
+            </div>
+            <div>
+              <label class="form-label">Category</label>
+              <select class="form-select" x-model="newSupplier.cat">
+                <option>Plants</option>
+                <option>Hardscape</option>
+                <option>Irrigation</option>
+                <option>Lighting</option>
+                <option>Equipment</option>
+                <option>Other</option>
+              </select>
+            </div>
+            <div>
+              <label class="form-label">Rating (1–5)</label>
+              <input type="number" class="form-input" x-model.number="newSupplier.rating" min="1" max="5">
+            </div>
+            <div>
+              <label class="form-label">Lead Time</label>
+              <input type="text" class="form-input" x-model="newSupplier.lead" placeholder="e.g. 5 days">
+            </div>
+          </div>
+          <div class="flex gap-3 mt-6">
+            <button class="btn-gold flex-1" @click="addSupplier()">Save Supplier</button>
+            <button class="btn-outline" @click="showAddSupplier=false">Cancel</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ═══════════════════════════════════════════════ PLANT DATABASE ══ -->
+    <section x-show="activeModule==='plants'" class="module-content space-y-6">
+      <div>
+        <div class="section-title">Plant Database</div>
+        <div class="section-sub">Saudi-appropriate species catalog with care profiles</div>
+      </div>
+
+      <!-- Search -->
+      <div class="card">
+        <input type="text" class="form-input" placeholder="Search by name or category..." x-model="plantSearch">
+      </div>
+
+      <!-- Plant Cards Grid -->
+      <div class="grid gap-4" style="grid-template-columns:repeat(auto-fill,minmax(240px,1fr));">
+        <template x-for="p in filteredPlants" :key="p.id">
+          <div class="plant-card">
+            <div class="flex items-start justify-between mb-2">
+              <div>
+                <div class="text-sm font-semibold" style="color:#e8e8e8;" x-text="p.name"></div>
+                <div class="text-xs mt-0.5" style="color:#c6a85b;" x-text="p.arabic"></div>
+              </div>
+              <span class="badge badge-purple text-xs" x-text="p.cat"></span>
+            </div>
+            <hr class="divider">
+            <div class="space-y-2">
+              <div class="flex justify-between text-xs">
+                <span style="color:#9b9b9b;">Water Needs</span>
+                <span :class="p.water==='Low'?'text-green-400':p.water==='Medium'?'text-yellow-400':'text-red-400'" class="font-semibold" x-text="p.water"></span>
+              </div>
+              <div class="flex justify-between text-xs">
+                <span style="color:#9b9b9b;">Maintenance</span>
+                <span :class="p.maint==='Low'?'text-green-400':p.maint==='Medium'?'text-yellow-400':'text-red-400'" class="font-semibold" x-text="p.maint"></span>
+              </div>
+              <div class="flex justify-between text-xs">
+                <span style="color:#9b9b9b;">Unit Price</span>
+                <span class="font-semibold" style="color:#c6a85b;" x-text="'SAR ' + p.price"></span>
+              </div>
+            </div>
+          </div>
+        </template>
+      </div>
+
+      <!-- Empty state -->
+      <div x-show="filteredPlants.length===0" class="card text-center py-12">
+        <div class="text-3xl mb-3">🌵</div>
+        <div class="text-sm" style="color:#9b9b9b;">No plants match your search</div>
+      </div>
+    </section>
+
+
+    <!-- ═══════════════════════════════════════════════ MAINTENANCE ESTIMATOR ══ -->
+    <section x-show="activeModule==='maintenance'" class="module-content space-y-6">
+      <div>
+        <div class="section-title">Maintenance Cost Estimator</div>
+        <div class="section-sub">Calculate recurring maintenance contract pricing</div>
+      </div>
+
+      <div class="grid gap-6" style="grid-template-columns:1fr 1fr;">
+        <!-- Inputs -->
+        <div class="card space-y-4">
+          <div class="text-sm font-semibold mb-2" style="color:#e8e8e8;">Contract Parameters</div>
+
+          <div>
+            <label class="form-label">Landscape Area (sqm)</label>
+            <input type="number" class="form-input" x-model.number="maint.area" min="50" max="100000">
+          </div>
+          <div>
+            <label class="form-label">Service Frequency</label>
+            <select class="form-select" x-model="maint.frequency">
+              <option value="weekly">Weekly</option>
+              <option value="biweekly">Bi-Weekly</option>
+              <option value="monthly">Monthly</option>
+            </select>
+          </div>
+          <div>
+            <label class="form-label">Plant Density</label>
+            <select class="form-select" x-model="maint.density">
+              <option value="light">Light</option>
+              <option value="medium">Medium</option>
+              <option value="dense">Dense</option>
+            </select>
+          </div>
+          <div>
+            <label class="form-label">Service Tier</label>
+            <select class="form-select" x-model="maint.tier">
+              <option value="standard">Standard</option>
+              <option value="premium">Premium</option>
+              <option value="luxury">Luxury</option>
+            </select>
+          </div>
+          <div class="flex items-center gap-3 pt-1">
+            <input type="checkbox" id="irrig-toggle" x-model="maint.hasIrrigation" class="w-4 h-4" style="accent-color:#c6a85b;">
+            <label for="irrig-toggle" class="text-sm" style="color:#e8e8e8;">Include Irrigation Management</label>
+          </div>
+        </div>
+
+        <!-- Outputs -->
+        <div class="space-y-4">
+          <div class="kpi-card">
+            <div class="metric-label">Monthly Contract Value</div>
+            <div class="metric-value mt-2" style="color:#c6a85b;" x-text="'SAR ' + maintTotal.monthly.toLocaleString()"></div>
+            <div class="text-xs mt-1" style="color:#9b9b9b;">excl. emergency callouts</div>
+          </div>
+          <div class="kpi-card">
+            <div class="metric-label">Annual Contract Value</div>
+            <div class="metric-value mt-2" x-text="'SAR ' + maintTotal.annual.toLocaleString()"></div>
+            <div class="trend-up mt-1">recurring revenue</div>
+          </div>
+          <div class="card space-y-3">
+            <div class="text-sm font-semibold" style="color:#e8e8e8;">Monthly Breakdown</div>
+            <div class="flex justify-between text-sm">
+              <span style="color:#9b9b9b;">Labor</span>
+              <span style="color:#e8e8e8;" x-text="'SAR ' + Math.round(maint.area * ({weekly:4,biweekly:2,monthly:1}[maint.frequency]||2) * ({light:0.8,medium:1.2,dense:1.8}[maint.density]||1.2) * 1.5).toLocaleString()"></span>
+            </div>
+            <div class="flex justify-between text-sm">
+              <span style="color:#9b9b9b;">Irrigation Mgmt</span>
+              <span style="color:#e8e8e8;" x-text="maint.hasIrrigation ? 'SAR ' + Math.round(maint.area * 0.8).toLocaleString() : '—'"></span>
+            </div>
+            <div class="flex justify-between text-sm">
+              <span style="color:#9b9b9b;">Tier Multiplier</span>
+              <span style="color:#e8e8e8;" x-text="({standard:'1.0×',premium:'1.3×',luxury:'1.6×'}[maint.tier]||'1.0×')"></span>
+            </div>
+            <hr class="divider">
+            <div class="flex justify-between text-sm font-semibold">
+              <span style="color:#9b9b9b;">Rate / sqm / mo</span>
+              <span style="color:#c6a85b;" x-text="'SAR ' + (maintTotal.monthly / maint.area).toFixed(2)"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ═══════════════════════════════════════════════ PROJECT PLANNER ══ -->
+    <section x-show="activeModule==='planner'" class="module-content space-y-6">
+      <div class="flex items-center justify-between">
+        <div>
+          <div class="section-title">Project Planner</div>
+          <div class="section-sub">Drag cards between stages to update project status</div>
+        </div>
+        <div class="text-sm" style="color:#9b9b9b;">
+          <span x-text="projects.length"></span> projects · <span style="color:#c6a85b;" x-text="'SAR ' + projects.reduce((a,p)=>a+p.value,0).toLocaleString()"></span> pipeline
+        </div>
+      </div>
+
+      <!-- Kanban Board -->
+      <div class="flex gap-4 overflow-x-auto pb-2" style="min-height:520px;">
+        <template x-for="col in kanbanCols" :key="col.id">
+          <div
+            class="kanban-col"
+            @dragover.prevent
+            @drop="drop($event, col.id)"
+          >
+            <!-- Column Header -->
+            <div class="kanban-col-header">
+              <div class="flex items-center gap-2">
+                <span x-text="col.icon"></span>
+                <span x-text="col.label" style="color:#e8e8e8;"></span>
+              </div>
+              <span class="badge badge-muted" x-text="getByStage(col.id).length"></span>
+            </div>
+
+            <!-- Cards -->
+            <div class="flex-1 overflow-y-auto p-1">
+              <template x-for="proj in getByStage(col.id)" :key="proj.id">
+                <div
+                  class="kanban-card"
+                  draggable="true"
+                  @dragstart="drag($event, proj.id)"
+                >
+                  <div class="text-sm font-semibold mb-1" style="color:#e8e8e8;" x-text="proj.name"></div>
+                  <div class="text-xs mb-2" style="color:#9b9b9b;" x-text="proj.client"></div>
+                  <div class="text-xs font-bold" style="color:#c6a85b;" x-text="'SAR ' + proj.value.toLocaleString()"></div>
+                </div>
+              </template>
+
+              <!-- Empty Column Placeholder -->
+              <div x-show="getByStage(col.id).length===0" class="text-center py-8 text-xs" style="color:#2a2d35;">
+                Drop here
+              </div>
+            </div>
+
+            <!-- Column total -->
+            <div class="px-3 py-2 text-xs border-t" style="border-color:#2a2d35;color:#9b9b9b;">
+              <span x-show="getByStage(col.id).length > 0">
+                SAR <span x-text="getByStage(col.id).reduce((a,p)=>a+p.value,0).toLocaleString()"></span>
+              </span>
+              <span x-show="getByStage(col.id).length === 0">—</span>
+            </div>
+          </div>
+        </template>
+      </div>
+    </section>
+
+
+  </main>
+  </div><!-- end flex-1 -->
+</div><!-- end main wrapper -->
+</body>
+
+<script>
+function app() {
+  return {
+    activeModule: 'dashboard',
+    showAddSupplier: false,
+    _draggedId: null,
+
+    navItems: [
+      {id:'dashboard',   icon:'📊', label:'Dashboard'},
+      {id:'pricing',     icon:'🧮', label:'Pricing Engine'},
+      {id:'suppliers',   icon:'🏭', label:'Suppliers'},
+      {id:'plants',      icon:'🌿', label:'Plant Database'},
+      {id:'maintenance', icon:'🔧', label:'Maintenance'},
+      {id:'planner',     icon:'📋', label:'Project Planner'}
+    ],
+
+    get currentModuleLabel() {
+      return (this.navItems.find(n => n.id === this.activeModule) || {}).label || '';
+    },
+
+    navigate(id) { this.activeModule = id; },
+
+    /* ── Pricing Engine ── */
+    pricing: {
+      area: 500,
+      type: 'residential',
+      luxury: 'premium',
+      hardscapePct: 30,
+      irrigation: 'smart',
+      density: 'medium',
+      hasLighting: true
+    },
+    get pricingTotal() {
+      const p = this.pricing;
+      const rates = {
+        residential:  {standard:95,  premium:140, ultra:195},
+        commercial:   {standard:110, premium:165, ultra:220},
+        hospitality:  {standard:130, premium:185, ultra:250}
+      };
+      const base = ((rates[p.type] || rates.residential)[p.luxury] || 140);
+      const cost = p.area * base
+                 + p.area * (p.hardscapePct / 100) * 180
+                 + p.area * 55
+                 + (p.hasLighting ? p.area * 35 : 0);
+      const total = Math.round(cost * 1.22);
+      return {
+        total,
+        perSqm: Math.round(total / p.area),
+        low:    Math.round(total * 0.9),
+        high:   Math.round(total * 1.15)
+      };
+    },
+
+    /* ── Maintenance Estimator ── */
+    maint: {
+      area: 1000,
+      frequency: 'biweekly',
+      density: 'medium',
+      tier: 'standard',
+      hasIrrigation: true
+    },
+    get maintTotal() {
+      const m = this.maint;
+      const fq = {weekly:4, biweekly:2, monthly:1};
+      const dn = {light:0.8, medium:1.2, dense:1.8};
+      const tr = {standard:1, premium:1.3, luxury:1.6};
+      const labor  = m.area * (fq[m.frequency] || 2) * (dn[m.density] || 1.2) * 1.5;
+      const irrig  = m.hasIrrigation ? m.area * 0.8 : 0;
+      const monthly = Math.round((labor + irrig) * (tr[m.tier] || 1) * 1.15);
+      return { monthly, annual: monthly * 12 };
+    },
+
+    /* ── Suppliers ── */
+    supplierSearch: '',
+    suppliers: [
+      {id:1, name:'Al-Rawdah Nursery',   cat:'Plants',     rating:5, lead:'3 days',  status:'Active'},
+      {id:2, name:'Riyadh Stone Co.',    cat:'Hardscape',  rating:4, lead:'7 days',  status:'Active'},
+      {id:3, name:'AquaTech KSA',        cat:'Irrigation', rating:5, lead:'5 days',  status:'Active'},
+      {id:4, name:'LuminaGarden',        cat:'Lighting',   rating:4, lead:'10 days', status:'Active'},
+      {id:5, name:'Al-Nakheel Trading',  cat:'Plants',     rating:4, lead:'2 days',  status:'Active'},
+      {id:6, name:'Saudi Paving Works',  cat:'Hardscape',  rating:3, lead:'14 days', status:'Active'}
+    ],
+    get filteredSuppliers() {
+      const q = this.supplierSearch.toLowerCase();
+      return this.suppliers.filter(s => s.name.toLowerCase().includes(q) || s.cat.toLowerCase().includes(q));
+    },
+    newSupplier: {name:'', cat:'Plants', rating:5, lead:'', status:'Active'},
+    addSupplier() {
+      if (this.newSupplier.name.trim()) {
+        this.suppliers.push({...this.newSupplier, id: Date.now()});
+        this.showAddSupplier = false;
+        this.newSupplier = {name:'', cat:'Plants', rating:5, lead:'', status:'Active'};
+      }
+    },
+
+    /* ── Plant Database ── */
+    plantSearch: '',
+    plants: [
+      {id:1, name:'Phoenix dactylifera',    arabic:'نخيل التمر',    cat:'Palm',        water:'Low',    maint:'Low',    price:850},
+      {id:2, name:'Bougainvillea spectabilis',arabic:'بوغانفيليا', cat:'Shrub',       water:'Low',    maint:'Medium', price:45},
+      {id:3, name:'Conocarpus lancifolius',  arabic:'كونوكاربس',   cat:'Tree',        water:'Medium', maint:'Low',    price:320},
+      {id:4, name:'Ziziphus spina-christi',  arabic:'السدر',       cat:'Tree',        water:'Low',    maint:'Low',    price:280},
+      {id:5, name:'Lantana camara',          arabic:'لانتانا',     cat:'Groundcover', water:'Low',    maint:'Low',    price:25},
+      {id:6, name:'Nerium oleander',         arabic:'الدفلى',      cat:'Shrub',       water:'Low',    maint:'Medium', price:55},
+      {id:7, name:'Washingtonia robusta',    arabic:'واشنطونيا',   cat:'Palm',        water:'Medium', maint:'Low',    price:650},
+      {id:8, name:'Leucaena leucocephala',   arabic:'لوكينا',      cat:'Tree',        water:'Low',    maint:'Low',    price:180}
+    ],
+    get filteredPlants() {
+      const q = this.plantSearch.toLowerCase();
+      return this.plants.filter(p =>
+        p.name.toLowerCase().includes(q) ||
+        p.cat.toLowerCase().includes(q) ||
+        p.arabic.includes(q)
+      );
+    },
+
+    /* ── Project Planner ── */
+    kanbanCols: [
+      {id:'lead',         icon:'🎯', label:'Lead'},
+      {id:'design',       icon:'✏️',  label:'Design'},
+      {id:'proposal',     icon:'📄', label:'Proposal'},
+      {id:'construction', icon:'🏗️',  label:'Construction'},
+      {id:'completion',   icon:'✅', label:'Completion'}
+    ],
+    projects: [
+      {id:1, name:'Villa Al-Narjis',       client:'Al-Otaibi Family',  value:285000,  stage:'construction'},
+      {id:2, name:'Corporate Campus',      client:'SABIC HQ',          value:1200000, stage:'design'},
+      {id:3, name:'Boutique Hotel Garden', client:'Rotana Group',      value:650000,  stage:'proposal'},
+      {id:4, name:'Residential Complex',   client:'Dar Al-Arkan',      value:420000,  stage:'lead'},
+      {id:5, name:'Royal Diwaniya',        client:'Private Client',    value:890000,  stage:'completion'},
+      {id:6, name:'Ministry Headquarters', client:'MoE KSA',           value:975000,  stage:'proposal'},
+      {id:7, name:'Oasis Compound',        client:'Oasis Living',      value:340000,  stage:'lead'}
+    ],
+    getByStage(s)   { return this.projects.filter(p => p.stage === s); },
+    drag(e, id)     { this._draggedId = id; },
+    drop(e, stage)  {
+      const p = this.projects.find(x => x.id === this._draggedId);
+      if (p) p.stage = stage;
+      this._draggedId = null;
+    }
+  };
+}
+</script>
+</html>
