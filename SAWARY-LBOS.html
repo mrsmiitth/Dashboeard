@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAWARY — Landscape Business Operating System</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        'bg':     '#0e0f11',
+        'card':   '#16181c',
+        'gold':   '#c6a85b',
+        'muted':  '#9b9b9b',
+        'border': '#2a2d35',
+        'text':   '#e8e8e8'
+      }
+    }
+  }
+}
+</script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.13.3/dist/cdn.min.js"></script>
+<style>
+  [x-cloak] { display: none !important; }
+  :root {
+    --bg: #0e0f11; --card: #16181c; --gold: #c6a85b;
+    --text: #e8e8e8; --muted: #9b9b9b; --border: #2a2d35;
+  }
+  * { box-sizing: border-box; }
+  body { background: var(--bg); color: var(--text); font-family: 'Inter', system-ui, sans-serif; }
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.25rem;
+  }
+  .kpi-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.25rem 1.5rem;
+    transition: border-color 0.2s;
+  }
+  .kpi-card:hover { border-color: var(--gold); }
+
+  .btn-gold {
+    background: var(--gold);
+    color: #0e0f11;
+    font-weight: 600;
+    padding: 0.5rem 1.25rem;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    font-size: 0.875rem;
+    transition: opacity 0.2s;
+  }
+  .btn-gold:hover { opacity: 0.88; }
+
+  .btn-outline {
+    background: transparent;
+    color: var(--gold);
+    font-weight: 500;
+    padding: 0.5rem 1.25rem;
+    border-radius: 8px;
+    border: 1px solid var(--gold);
+    cursor: pointer;
+    font-size: 0.875rem;
+    transition: background 0.2s;
+  }
+  .btn-outline:hover { background: rgba(198,168,91,0.08); }
+
+  .sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.625rem 1rem;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.875rem;
+    color: var(--muted);
+    transition: all 0.15s;
+    border: 1px solid transparent;
+    background: transparent;
+    width: 100%;
+    text-align: left;
+  }
+  .sidebar-link:hover { color: var(--text); background: rgba(255,255,255,0.04); }
+  .sidebar-link.active {
+    color: var(--gold);
+    background: rgba(198,168,91,0.1);
+    border-color: rgba(198,168,91,0.2);
+  }
+
+  .badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 0.2rem 0.6rem; border-radius: 20px; font-size: 0.75rem; font-weight: 600;
+  }
+  .badge-green  { background: rgba(34,197,94,0.15);  color: #4ade80; }
+  .badge-blue   { background: rgba(59,130,246,0.15); color: #60a5fa; }
+  .badge-amber  { background: rgba(245,158,11,0.15); color: #fbbf24; }
+  .badge-red    { background: rgba(239,68,68,0.15);  color: #f87171; }
+  .badge-purple { background: rgba(168,85,247,0.15); color: #c084fc; }
+  .badge-gold   { background: rgba(198,168,91,0.15); color: #c6a85b; }
+  .badge-muted  { background: rgba(155,155,155,0.15);color: #9b9b9b; }
+
+  .form-label { font-size: 0.8rem; color: var(--muted); margin-bottom: 0.3rem; display: block; font-weight: 500; }
+  .form-input {
+    width: 100%; background: #1e2128; border: 1px solid var(--border); color: var(--text);
+    padding: 0.5rem 0.75rem; border-radius: 8px; font-size: 0.875rem; outline: none;
+    transition: border-color 0.2s;
+  }
+  .form-input:focus { border-color: var(--gold); }
+  .form-select {
+    width: 100%; background: #1e2128; border: 1px solid var(--border); color: var(--text);
+    padding: 0.5rem 0.75rem; border-radius: 8px; font-size: 0.875rem; outline: none;
+    appearance: none; cursor: pointer;
+  }
+  .form-select:focus { border-color: var(--gold); }
+
+  .table-th {
+    padding: 0.75rem 1rem; font-size: 0.75rem; font-weight: 600; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.05em; background: #1a1c21;
+    border-bottom: 1px solid var(--border); text-align: left; cursor: pointer;
+    user-select: none; white-space: nowrap;
+  }
+  .table-th:hover { color: var(--text); }
+  .table-td {
+    padding: 0.75rem 1rem; font-size: 0.875rem; color: var(--text);
+    border-bottom: 1px solid rgba(42,45,53,0.6); vertical-align: middle;
+  }
+  .table-row:hover td { background: rgba(255,255,255,0.02); }
+
+  .kanban-col {
+    background: #13151a; border: 1px solid var(--border); border-radius: 12px;
+    min-width: 220px; flex: 1; display: flex; flex-direction: column; max-height: 100%;
+  }
+  .kanban-col-header {
+    padding: 0.875rem 1rem; border-bottom: 1px solid var(--border);
+    font-size: 0.8rem; font-weight: 600; letter-spacing: 0.03em; display: flex;
+    align-items: center; justify-content: space-between;
+  }
+  .kanban-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+    padding: 0.875rem; margin: 0.5rem; cursor: grab; transition: border-color 0.15s, transform 0.1s;
+  }
+  .kanban-card:hover { border-color: rgba(198,168,91,0.3); transform: translateY(-1px); }
+
+  .section-title { font-size: 1.25rem; font-weight: 700; color: var(--text); }
+  .section-sub   { font-size: 0.875rem; color: var(--muted); margin-top: 0.25rem; }
+  .divider       { border: none; border-top: 1px solid var(--border); margin: 1.25rem 0; }
+
+  .star { color: var(--gold); }
+  .star-empty { color: var(--border); }
+
+  .metric-value { font-size: 1.875rem; font-weight: 700; color: var(--text); line-height: 1; }
+  .metric-label { font-size: 0.8rem; color: var(--muted); margin-top: 0.25rem; }
+  .trend-up   { font-size: 0.75rem; color: #4ade80; font-weight: 600; }
+  .trend-down { font-size: 0.75rem; color: #f87171; font-weight: 600; }
+
+  .plant-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+    padding: 1rem; transition: border-color 0.2s;
+  }
+  .plant-card:hover { border-color: rgba(198,168,91,0.3); }
+
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 50;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .modal-box {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 1.75rem; width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto;
+  }
+
+  .progress-bar { height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--gold); border-radius: 3px; transition: width 0.4s; }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .module-content { animation: fadeIn 0.2s ease-out; }
+</style>
+</head>
+<body x-data="app()" x-cloak class="flex h-screen overflow-hidden" style="background:#0e0f11;color:#e8e8e8;">
+
+<!-- SIDEBAR -->
+<aside class="w-56 flex-shrink-0 flex flex-col border-r" style="background:#0e0f11;border-color:#2a2d35;">
+  <!-- Logo -->
+  <div class="px-4 py-5 border-b" style="border-color:#2a2d35;">
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-lg flex items-center justify-center text-sm font-black" style="background:linear-gradient(135deg,#c6a85b,#8b6f35);color:#0e0f11;">S</div>
+      <div>
+        <div class="font-bold text-sm" style="color:#e8e8e8;">SAWARY</div>
+        <div class="text-xs" style="color:#9b9b9b;">Landscape LBOS</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Nav items -->
+  <nav class="flex-1 overflow-y-auto px-2 py-3 space-y-0.5">
+    <template x-for="item in navItems" :key="item.id">
+      <button
+        class="sidebar-link"
+        :class="{ active: activeModule === item.id }"
+        @click="navigate(item.id)"
+      >
+        <span class="text-base" x-text="item.icon"></span>
+        <span x-text="item.label"></span>
+      </button>
+    </template>
+  </nav>
+
+  <!-- Footer -->
+  <div class="px-4 py-3 border-t" style="border-color:#2a2d35;">
+    <div class="text-xs" style="color:#9b9b9b;">v1.0 &middot; Riyadh, KSA</div>
+  </div>
+</aside>
+
+<!-- MAIN CONTENT -->
+<div class="flex-1 flex flex-col overflow-hidden">
+
+  <!-- HEADER -->
+  <header class="flex-shrink-0 flex items-center justify-between px-6 py-4 border-b" style="background:#0e0f11;border-color:#2a2d35;">
+    <div>
+      <h1 class="text-base font-semibold" style="color:#e8e8e8;">SAWARY Landscape Business Operating System</h1>
+      <p class="text-xs mt-0.5" style="color:#9b9b9b;" x-text="currentModuleLabel"></p>
+    </div>
+    <div class="flex items-center gap-3">
+      <div class="text-xs px-3 py-1.5 rounded-full border" style="border-color:#2a2d35;color:#9b9b9b;">
+        <span style="color:#4ade80;">●</span> Live · <span x-text="new Date().toLocaleDateString('en-SA',{day:'2-digit',month:'short',year:'numeric'})"></span>
+      </div>
+      <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold" style="background:rgba(198,168,91,0.2);color:#c6a85b;">SM</div>
+    </div>
+  </header>
+
+  <!-- MODULE PANELS -->
+  <main class="flex-1 overflow-y-auto p-6">
